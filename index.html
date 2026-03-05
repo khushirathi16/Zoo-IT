@@ -235,35 +235,16 @@
     }
     .list-item-card:hover .list-arrow { color: #5BBFB5; }
 
-    /* Priority badges */
-    .priority-btn {
-      display: inline-flex; align-items: center; gap: 3px;
-      font-family: 'Nunito', sans-serif; font-size: 11px; font-weight: 700;
-      cursor: pointer; padding: 2px 8px; border-radius: 8px;
-      border: 1.5px solid #E8E0D8; background: transparent; color: rgba(61,61,61,0.4);
-      transition: border-color 200ms ease-out, color 200ms ease-out, background-color 200ms ease-out;
-      text-transform: uppercase; letter-spacing: 0.03em;
+    /* Drag handle */
+    .drag-handle {
+      cursor: grab; color: rgba(61,61,61,0.2); display: flex; align-items: center;
+      flex-shrink: 0; padding: 2px; border-radius: 4px;
+      transition: color 150ms ease-out;
     }
-    .priority-btn:hover { border-color: #F2A7B3; color: #F2A7B3; }
-    .priority-btn.p-low { border-color: #F5D76E; color: #C9A82C; background: rgba(245,215,110,0.1); border-style: solid; }
-    .priority-btn.p-medium { border-color: #F5A623; color: #D4870B; background: rgba(245,166,35,0.1); border-style: solid; }
-    .priority-btn.p-high { border-color: #E8636F; color: #C0394D; background: rgba(232,99,111,0.1); border-style: solid; }
-
-    .priority-popup {
-      position: absolute; top: 100%; left: 0; z-index: 50;
-      background: white; border-radius: 12px; padding: 6px;
-      box-shadow: 0 6px 24px rgba(91,191,181,0.15), 0 2px 6px rgba(0,0,0,0.06);
-      border: 1.5px solid #E8E0D8; animation: fadeIn 150ms ease-out;
-      display: flex; flex-direction: column; gap: 2px; min-width: 100px;
-    }
-    .priority-option {
-      padding: 6px 12px; border-radius: 8px; cursor: pointer;
-      font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 700;
-      transition: background-color 150ms ease-out;
-      display: flex; align-items: center; gap: 6px;
-    }
-    .priority-option:hover { background: rgba(91,191,181,0.06); }
-    .priority-option .p-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .drag-handle:hover { color: rgba(61,61,61,0.45); }
+    .drag-handle:active { cursor: grabbing; }
+    .task-row.dragging { opacity: 0.4; transform: scale(0.97); }
+    .task-row.drag-over { border-color: #5BBFB5; box-shadow: 0 0 0 2px rgba(91,191,181,0.2); }
 
     /* Animal message bar */
     .animal-message {
@@ -284,11 +265,12 @@
     .due-btn.overdue { border-color: #F2A7B3; color: #E8919F; background: rgba(242,167,179,0.06); }
 
     .due-picker-popup {
-      position: absolute; top: 100%; left: 0; right: 0; z-index: 50;
+      position: fixed; z-index: 999;
       background: white; border-radius: 14px; padding: 14px;
       box-shadow: 0 8px 32px rgba(91,191,181,0.15), 0 2px 8px rgba(0,0,0,0.06);
       border: 1.5px solid #E8E0D8;
       animation: fadeIn 200ms ease-out;
+      width: 280px;
     }
     .due-picker-popup .due-day-grid {
       display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 10px;
@@ -333,6 +315,47 @@
       color: rgba(61,61,61,0.4); background: transparent; border: none; cursor: pointer;
     }
     .due-clear-btn:hover { color: #F2A7B3; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .main-two-col { flex-direction: column !important; }
+      .main-two-col .zoo-sidebar { width: 100% !important; flex-shrink: 1 !important; order: -1; }
+      .main-two-col .zoo-sidebar .bg-white { padding: 14px !important; }
+      .main-two-col .zoo-sidebar .animal-card { gap: 2px; }
+      .main-two-col .zoo-sidebar .animal-avatar { width: 40px; height: 40px; }
+      .main-two-col .zoo-sidebar .animal-avatar img { width: 34px; height: 34px; }
+      .main-two-col .zoo-sidebar .progress-ring { width: 46px; height: 46px; }
+      .main-two-col .zoo-sidebar .animal-name { font-size: 9px; }
+      .top-bar-main { flex-wrap: wrap; gap: 8px; }
+      .top-bar-main .coin-badge { font-size: 12px !important; padding: 2px 8px !important; }
+      .page { padding: 24px 16px; }
+      .animal-group { width: 280px; height: 200px; }
+      .animal-group .animal-bubble { transform: scale(0.85); }
+      .cta-btn { font-size: 20px !important; padding: 14px 36px !important; }
+      .choice-card { width: 140px; padding: 20px 16px; }
+      .day-card { width: 48px; padding: 10px 4px; }
+      .day-card .day-num { font-size: 17px; }
+      .due-picker-popup { width: min(280px, calc(100vw - 24px)) !important; }
+    }
+    @media (max-width: 380px) {
+      h1.font-atop { font-size: 3.5rem !important; }
+      .animal-group { width: 240px; height: 180px; }
+      .animal-group .animal-bubble { transform: scale(0.75); }
+      .main-two-col .zoo-sidebar .animal-avatar { width: 36px; height: 36px; }
+      .main-two-col .zoo-sidebar .animal-avatar img { width: 30px; height: 30px; }
+      .main-two-col .zoo-sidebar .progress-ring { width: 42px; height: 42px; }
+      .choice-card { width: 130px; }
+    }
+
+    /* Touch drag feedback */
+    .task-row.touch-dragging {
+      opacity: 0.85; transform: scale(1.03);
+      box-shadow: 0 8px 28px rgba(91,191,181,0.2);
+      z-index: 100; position: relative;
+    }
+    .task-row.touch-drag-over {
+      border-top: 3px solid #5BBFB5;
+    }
   </style>
 </head>
 <body>
@@ -462,7 +485,7 @@
 <div id="pg-main" class="hidden min-h-screen task-page-bg">
   <div class="max-w-[960px] mx-auto px-4 py-6">
     <!-- Top bar -->
-    <div class="flex items-center justify-between mb-5">
+    <div class="flex items-center justify-between mb-5 top-bar-main">
       <button id="backBtn" class="font-body text-sm font-bold text-teal flex items-center gap-1 cursor-pointer hover:opacity-70" style="transition:opacity 150ms ease-out;">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Back
@@ -475,7 +498,7 @@
     </div>
 
     <!-- Two column layout -->
-    <div class="flex gap-6" style="align-items:flex-start;">
+    <div class="flex gap-6 main-two-col" style="align-items:flex-start;">
       <!-- LEFT: Checklist -->
       <div class="flex-1 min-w-0">
         <div class="bg-white rounded-2xl p-5 mb-4" style="box-shadow:0 4px 24px rgba(91,191,181,0.08);border:1px solid #E8E0D8;">
@@ -495,7 +518,7 @@
       </div>
 
       <!-- RIGHT: Zoo / Game -->
-      <div style="width:320px;flex-shrink:0;">
+      <div class="zoo-sidebar" style="width:320px;flex-shrink:0;">
         <!-- Zoo card -->
         <div class="bg-white rounded-2xl p-5 mb-4" style="box-shadow:0 4px 24px rgba(242,167,179,0.08);border:1px solid #E8E0D8;">
           <div class="flex items-center justify-between mb-3">
@@ -995,7 +1018,17 @@ function initGame() {
     };
     setTimeout(() => document.addEventListener('click', closeHandler), 10);
 
-    rowEl.appendChild(popup);
+    document.body.appendChild(popup);
+    // Position near the due button
+    const btnRect = dueBtnEl.getBoundingClientRect();
+    let top = btnRect.bottom + 6;
+    let left = btnRect.left;
+    // Keep within viewport
+    if (top + popup.offsetHeight > window.innerHeight) top = btnRect.top - popup.offsetHeight - 6;
+    if (left + 280 > window.innerWidth) left = window.innerWidth - 290;
+    if (left < 10) left = 10;
+    popup.style.top = top + 'px';
+    popup.style.left = left + 'px';
   }
 
   function updateDueBtn(t, btn) {
@@ -1009,48 +1042,6 @@ function initGame() {
     }
   }
 
-  function updatePriorityBtn(t, btn) {
-    const labels = {low:'Low',medium:'Med',high:'High'};
-    const cls = {low:'p-low',medium:'p-medium',high:'p-high'};
-    if (t.priority && labels[t.priority]) {
-      btn.className = 'priority-btn ' + cls[t.priority];
-      btn.textContent = labels[t.priority];
-    } else {
-      btn.className = 'priority-btn';
-      btn.textContent = 'priority';
-    }
-  }
-
-  function openPriorityPicker(t, priBtn, rowEl) {
-    document.querySelectorAll('.priority-popup').forEach(p => p.remove());
-    const popup = document.createElement('div');
-    popup.className = 'priority-popup';
-    const options = [
-      {val:'high', label:'High', color:'#E8636F'},
-      {val:'medium', label:'Medium', color:'#F5A623'},
-      {val:'low', label:'Low', color:'#F5D76E'},
-      {val:'', label:'None', color:'#E8E0D8'},
-    ];
-    options.forEach(o => {
-      const opt = document.createElement('div');
-      opt.className = 'priority-option';
-      opt.innerHTML = '<span class="p-dot" style="background:'+o.color+';"></span>'+o.label;
-      opt.addEventListener('click', () => {
-        t.priority = o.val;
-        sv();
-        updatePriorityBtn(t, priBtn);
-        popup.remove();
-        rT(); // re-sort
-      });
-      popup.appendChild(opt);
-    });
-    const closeH = (e) => {
-      if (!popup.contains(e.target) && e.target !== priBtn) { popup.remove(); document.removeEventListener('click', closeH); }
-    };
-    setTimeout(() => document.addEventListener('click', closeH), 10);
-    rowEl.appendChild(popup);
-  }
-
   function cte(t,anim){
     const row=document.createElement('div');row.className='task-row flex items-center gap-3 bg-cream/50 px-3 py-2.5 rounded-xl'+(anim?' task-enter':'');
     row.style.cssText='border:1.5px solid #E8E0D8;position:relative;';row.dataset.id=t.id;
@@ -1060,7 +1051,7 @@ function initGame() {
     const txWrap=document.createElement('div');txWrap.className='flex-1 min-w-0';
     const tx=document.createElement('span');tx.className='font-body text-sm font-semibold block'+(t.completed?' line-through opacity-40':'');tx.textContent=t.text;
     txWrap.appendChild(tx);
-    // Due date + priority row
+    // Due date row
     const metaRow = document.createElement('div');
     metaRow.style.cssText = 'display:flex;align-items:center;gap:6px;margin-top:2px;';
     
@@ -1069,12 +1060,6 @@ function initGame() {
     updateDueBtn(t, dueBtn);
     dueBtn.addEventListener('click', (e) => { e.stopPropagation(); openDuePicker(t, dueBtn, row); });
     metaRow.appendChild(dueBtn);
-
-    // Priority button
-    const priBtn = document.createElement('button');
-    updatePriorityBtn(t, priBtn);
-    priBtn.addEventListener('click', (e) => { e.stopPropagation(); openPriorityPicker(t, priBtn, row); });
-    metaRow.appendChild(priBtn);
     
     txWrap.appendChild(metaRow);
 
@@ -1083,23 +1068,105 @@ function initGame() {
     cb.addEventListener('click',()=>tog(t.id,cb));
     cb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(t.id,cb);}});
     dl.addEventListener('click',()=>rem(t.id));
-    row.appendChild(cb);row.appendChild(txWrap);row.appendChild(dl);return row;
+    // Drag handle
+    const dh = document.createElement('div');
+    dh.className = 'drag-handle';
+    dh.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="4" cy="3" r="1.2" fill="currentColor"/><circle cx="10" cy="3" r="1.2" fill="currentColor"/><circle cx="4" cy="7" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="4" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="11" r="1.2" fill="currentColor"/></svg>';
+    
+    // Drag events
+    row.setAttribute('draggable', 'true');
+    row.addEventListener('dragstart', (e) => {
+      row.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', t.id);
+    });
+    row.addEventListener('dragend', () => {
+      row.classList.remove('dragging');
+      tl.querySelectorAll('.task-row').forEach(r => r.classList.remove('drag-over'));
+    });
+    row.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      const dragging = tl.querySelector('.dragging');
+      if (dragging && dragging !== row) row.classList.add('drag-over');
+    });
+    row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+    row.addEventListener('drop', (e) => {
+      e.preventDefault();
+      row.classList.remove('drag-over');
+      const dragId = e.dataTransfer.getData('text/plain');
+      if (dragId === t.id) return;
+      const fromIdx = tasks.findIndex(x => x.id === dragId);
+      const toIdx = tasks.findIndex(x => x.id === t.id);
+      if (fromIdx < 0 || toIdx < 0) return;
+      const [moved] = tasks.splice(fromIdx, 1);
+      tasks.splice(toIdx, 0, moved);
+      sv();
+      rT();
+    });
+
+    // Touch drag-and-drop for mobile
+    let touchStartY = 0;
+    let touchDragging = false;
+    let touchClone = null;
+    
+    dh.addEventListener('touchstart', (e) => {
+      touchStartY = e.touches[0].clientY;
+      touchDragging = false;
+    }, { passive: true });
+    
+    dh.addEventListener('touchmove', (e) => {
+      const dy = Math.abs(e.touches[0].clientY - touchStartY);
+      if (dy > 8) {
+        e.preventDefault();
+        touchDragging = true;
+        row.classList.add('touch-dragging');
+        
+        // Find which row we're over
+        const touch = e.touches[0];
+        const rows = Array.from(tl.querySelectorAll('.task-row'));
+        rows.forEach(r => r.classList.remove('touch-drag-over'));
+        
+        const overRow = rows.find(r => {
+          if (r === row) return false;
+          const rect = r.getBoundingClientRect();
+          return touch.clientY >= rect.top && touch.clientY <= rect.bottom;
+        });
+        if (overRow) overRow.classList.add('touch-drag-over');
+      }
+    }, { passive: false });
+    
+    dh.addEventListener('touchend', (e) => {
+      if (!touchDragging) return;
+      row.classList.remove('touch-dragging');
+      
+      const rows = Array.from(tl.querySelectorAll('.task-row'));
+      const overRow = rows.find(r => r.classList.contains('touch-drag-over'));
+      rows.forEach(r => r.classList.remove('touch-drag-over'));
+      
+      if (overRow) {
+        const fromIdx = tasks.findIndex(x => x.id === t.id);
+        const toId = overRow.dataset.id;
+        const toIdx = tasks.findIndex(x => x.id === toId);
+        if (fromIdx >= 0 && toIdx >= 0) {
+          const [moved] = tasks.splice(fromIdx, 1);
+          tasks.splice(toIdx, 0, moved);
+          sv();
+          rT();
+        }
+      }
+      touchDragging = false;
+    }, { passive: true });
+
+    row.appendChild(dh);row.appendChild(cb);row.appendChild(txWrap);row.appendChild(dl);return row;
   }
 
   function sortTasks() {
-    const pVal = {high:0,medium:1,low:2,'':3};
-    tasks.sort((a,b) => {
-      // Completed tasks go to bottom
-      if (a.completed !== b.completed) return a.completed ? 1 : -1;
-      // Then by priority (high first)
-      const pa = pVal[a.priority||''], pb = pVal[b.priority||''];
-      if (pa !== pb) return pa - pb;
-      // Then by due date (earliest first)
-      if (a.due && b.due) return new Date(a.due) - new Date(b.due);
-      if (a.due && !b.due) return -1;
-      if (!a.due && b.due) return 1;
-      return 0;
-    });
+    // Stable sort: unchecked first, checked last, preserve drag order within each group
+    const unchecked = tasks.filter(t => !t.completed);
+    const checked = tasks.filter(t => t.completed);
+    tasks.length = 0;
+    tasks.push(...unchecked, ...checked);
   }
 
   function rT(){
@@ -1112,7 +1179,7 @@ function initGame() {
   function addT(){
     const v=ti.value.trim();
     if(!v){ti.style.borderColor='#F2A7B3';ti.addEventListener('input',function f(){ti.style.borderColor='';ti.removeEventListener('input',f);});return;}
-    const t={id:gid(),text:v,completed:false,due:'',priority:''};tasks.push(t);ti.value='';sv();
+    const t={id:gid(),text:v,completed:false,due:''};tasks.push(t);ti.value='';sv();
     if(tasks.length===1)es.classList.add('hidden');
     rT();ti.focus();
   }
